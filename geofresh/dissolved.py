@@ -68,7 +68,7 @@ def get_dissolved_simplegeom(conn, subc_ids, basin_id, reg_id):
     (1 row)
     """
 
-    upstream_subcids.too_many_upstream_catchments(len(subc_ids), 'dissolved polygon')
+    upstream_subcids.too_many_upstream_catchments(len(subc_ids), 'dissolved polygon', specific_limit=2000)
 
     ### Define query:
     relevant_ids = ", ".join([str(elem) for elem in subc_ids])

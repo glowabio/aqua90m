@@ -28,6 +28,7 @@ MAX_NUM_UPSTREAM_CATCHMENTS = None
 
 
 def get_max_upstream_catchments(config_file_path = None):
+    # Function only used in here, from too_many_upstream_catchments(...)
 
     global MAX_NUM_UPSTREAM_CATCHMENTS
     if MAX_NUM_UPSTREAM_CATCHMENTS is not None:
@@ -55,12 +56,16 @@ def get_max_upstream_catchments(config_file_path = None):
     return MAX_NUM_UPSTREAM_CATCHMENTS
 
 
-def too_many_upstream_catchments(num, func_name, config_file_path = None, fake = None):
+def too_many_upstream_catchments(num_subc_ids, requested_property, specific_limit=None, config_file_path=None):
+    # To be called by every module handling large upstream catchments, after computing the
+    # upstream catchment subc_id, and before computing any property for them.
     max_num = get_max_upstream_catchments(config_file_path)
-    if fake is not None:
-        max_num = fake
-    if num > max_num:
-        err_msg = "Exceeded limit of catchments (%s, limit = %s) for which we are allowed to request %s" % (num, max_num, func_name)
+    if specific_limit is not None:
+        if specific_limit < max_num:
+            LOGGER.debug(f"Specific limit: {specific_limit} (lower than overall limit {max_num}")
+        max_num = min(specific_limit, max_num)
+    if num_subc_ids > max_num:
+        err_msg = f"Exceeded limit of catchments ({num_subc_ids}, limit = {max_num}) for which we are allowed to request {requested_property}"
         LOGGER.error(err_msg)
         raise exc.GeoFreshTooManySubcatchments(err_msg)
 
@@ -233,7 +238,7 @@ if __name__ == "__main__":
     # Test throwing custom exceptions:
     print('\nTEST CUSTOM EXCEPTION: too_many_upstream_catchments')
     try:
-        res = too_many_upstream_catchments(20, 'dummy', config_file_path = None, fake = 2)
+        res = too_many_upstream_catchments(20, 'dummy', specific_limit = 2, config_file_path = None)
         raise RuntimeError('Should not reach here!')
     except exc.GeoFreshTooManySubcatchments as e:
         print('RESULT: Proper exception, saying: %s' % e)
