@@ -80,8 +80,8 @@ class LocalStreamSegmentsGetterPlural(GeoFreshBaseProcessor):
         # TODO: OUTPUT FORMAT: Do we want to return csv here, and how? It's LineStrings!
 
         # User inputs
-        # Output format (can be csv or json):
-        result_format = data.get('result_format', 'json')
+        # Output format (can be csv or geojson or json):
+        result_format = data.get('result_format', 'geojson')
 
         # GeoJSON:
         points_geojson = data.get('points_geojson', None)
@@ -193,7 +193,7 @@ class LocalStreamSegmentsGetterPlural(GeoFreshBaseProcessor):
         ## Next, for all subc_ids, get the stream segments!
         if result_format == 'csv':
             pass
-        elif result_format == 'json':
+        elif result_format == 'geojson' or result_format == 'json':
             LOGGER.debug(f'Retrieve LineStrings for {len(all_subc_ids)} subc_ids.')
             # Make Collections with 1 LineString per subc_id, not 1 LineString per site_id, 
             # so there may be less LineStrings than original input points! Ok?
@@ -291,7 +291,7 @@ if __name__ == '__main__':
                     [9.9312, 54.6933]
                 ]
             },
-            "result_format": "json",
+            "result_format": "geojson",
             "comment": "test1"
         }
     }
@@ -310,7 +310,7 @@ if __name__ == '__main__':
                     [9.9312, 54.6933]
                 ]
             },
-            "result_format": "json",
+            "result_format": "geojson",
             "comment": "test2"
         },
         "outputs": {
