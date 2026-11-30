@@ -2,7 +2,7 @@
     "version": "0.0.1",
     "id": "get-basin-subcids",
     "use_case": "hydrography90m",
-    "title": {"en": "Get basin catchment ids"},
+    "title": {"en": "Get Basin's Subcatchment ids"},
     "description": {
         "en": "Return the subcatchment ids of all the subcatchments making up the basin (of the subcatchment into which the given point falls) as a list of integer numbers."
     },

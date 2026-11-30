@@ -2,9 +2,9 @@
     "version": "0.0.1",
     "id": "get-shortest-path-between-points",
     "use_case": "hydrography90m",
-    "title": {"en": "Shortest path between two points"},
+    "title": {"en": "Shortest path between two points (geometry)"},
     "description": {
-        "en": "Return the shortest path (using the Dijkstra algorithm) stream from the stream segment to which the given start point belongs to the stream segment to which the given end point belongs. They have to be in the same river basin. The path is returned as GeoJSON FeatureCollection or GeometryCollection, depending on user input. The geometries are LineStrings in both cases. The start and end segments are included."
+        "en": "Return the shortest path (using the Dijkstra algorithm) from the stream segment which the given start point falls into, to the stream segment which the given end point falls into. They have to be in the same river basin. The path is returned as GeoJSON FeatureCollection or GeometryCollection, depending on user input. The geometries are LineStrings in both cases. The start and end segments are included."
     },
     "jobControlOptions": ["sync-execute", "async-execute"],
     "keywords": ["dijkstra", "shortest-path", "stream", "stream-segment", "geojson", "GeoFRESH", "hydrography90m", "routing"],

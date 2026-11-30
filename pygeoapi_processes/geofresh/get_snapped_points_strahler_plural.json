@@ -2,9 +2,9 @@
     "version": "0.0.1",
     "id": "get-snapped-points-plural",
     "use_case": "hydrography90m",
-    "title": {"en": "Get corrected coordinates: Snapped to nearest stream segment."},
+    "title": {"en": "Get snapped coordinates (to nearest stream segment of strahler >= x)"},
     "description": {
-        "en": "Return pairs of coordinates that were snapped to the nearest stream segments as GeoJSON points. Also return the stream segment as a GeoJSON LineString, and basin id, region id, subcatchment id."
+        "en": "Return a pair of coordinates that were snapped to the nearest stream segment (of strahler order >= x) as a GeoJSON Point. Also return the stream segment as a GeoJSON LineString, and basin id, region id, subcatchment id."
     },
     "jobControlOptions": ["sync-execute", "async-execute"],
     "keywords": ["subcatchment", "GeoFRESH", "stream", "stream-segment", "geojson", "hydrography90m"],

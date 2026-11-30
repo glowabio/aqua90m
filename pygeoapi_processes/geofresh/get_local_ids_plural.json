@@ -2,7 +2,7 @@
     "version": "0.0.1",
     "id": "get-local-ids-plural",
     "use_case": "hydrography90m",
-    "title": {"en": "Get ids (several)"},
+    "title": {"en": "Get ids (several points)"},
     "description": {
         "en": "Return the subcatchment id, basin id and/or regional unit id of the subcatchments into which the given points fall."
     },

@@ -280,7 +280,7 @@ if __name__ == '__main__':
     from pygeoapi.process.aqua90m.mapclient.test_requests import sanity_checks_basic
     from pygeoapi.process.aqua90m.mapclient.test_requests import sanity_checks_geojson
 
-    print('TEST CASE 1: Input GeoJSON directly (Multipoint), output plain JSON directly...', end="", flush=True)  # no newline
+    print('TEST CASE 1: Input GeoJSON directly (Multipoint), output GeoJSON directly...', end="", flush=True)  # no newline
     payload = {
         "inputs": {
             "points_geojson": {

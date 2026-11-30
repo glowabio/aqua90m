@@ -4,7 +4,7 @@
     "use_case": "hydrography90m",
     "title": {"en": "Get Stream Segments (as GeoJSON)"},
     "description": {
-        "en": "Return the Stream Segments of the subcatchments (into which the given point falls) as a GeoJSON Feature (where the geometry is a LineString). Upstream not included."
+        "en": "Return the Stream Segments of the subcatchments (into which the given points fall) as GeoJSON Features (where the geometries are LineStrings). Upstream not included."
     },
     "jobControlOptions": ["sync-execute", "async-execute"],
     "keywords": ["subcatchment", "stream", "stream-segment", "geojson", "GeoFRESH", "hydrography90m"],

@@ -2,9 +2,9 @@
     "version": "0.0.1",
     "id": "get-shortest-path-to-outlet-plural",
     "use_case": "hydrography90m",
-    "title": {"en": "Shortest path to the outlet (CSV)"},
+    "title": {"en": "Shortest paths to outlets (subc_ids only)"},
     "description": {
-        "en": "Return the shortest path (using the Dijkstra algorithm) from the stream segment to which the given start points belongs to sea (outlet). Currently, only the downstream subc_ids are returned."
+        "en": "Return the shortest paths (using the Dijkstra algorithm) from the stream segments which the given start points fall into, to the outlet (sea). Currently, only the downstream subc_ids are returned."
     },
     "jobControlOptions": ["sync-execute", "async-execute"],
     "keywords": ["dijkstra", "shortest-path", "stream", "stream-segment", "GeoFRESH", "hydrography90m", "routing"],
