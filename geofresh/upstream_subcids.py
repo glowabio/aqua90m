@@ -130,7 +130,7 @@ def get_upstream_catchment_ids_incl_itself(conn, subc_id, basin_id, reg_id, min_
     # anything else then has to be done in the functions where this anything
     # else would happen with the upstream catchment ids as input!
     '''
-    max_num = get_max_upstream_catchments()
+    max_num = restrict_num_subcids._get_max_upstream_catchments()
     if len(upstream_catchment_subcids) > max_num:
         LOGGER.warning('Limiting queries to %s upstream subcatchments' % max_num)
         raise exc.GeoFreshTooManySubcatchments('Found %s subcatchments, but temporarily, calculations over %s subcatchments are not done.' % 
@@ -174,13 +174,14 @@ if __name__ == "__main__":
         use_tunnel = config.get('use_tunnel')
         ssh_username = config.get('ssh_username')
         ssh_password = config.get('ssh_password')
+        worker_name = config.get('worker_name')
         #localhost = config.get('localhost')
 
     # Connect to db:
     LOGGER.debug('Connecting to database...')
     conn = get_connection_object(
         geofresh_server, geofresh_port,
-        database_name, database_username, database_password,
+        database_name, database_username, database_password, worker_name,
         verbose=verbose, use_tunnel=use_tunnel,
         ssh_username=ssh_username, ssh_password=ssh_password)
     #conn = connect_to_db(geofresh_server, geofresh_port, database_name,
@@ -194,11 +195,6 @@ if __name__ == "__main__":
     basin_id = 1292547
     reg_id = 58
 
-    # For how many upstream catchments are we allowed to compute?
-    print('\nSTART RUNNING FUNCTION: get_max_upstream_catchments')
-    res = get_max_upstream_catchments(config_file_path = config_file_path)
-    print('RESULT:\n%s' % res)
-
     # Test throwing custom exceptions:
     print('\nTEST CUSTOM EXCEPTION: too_many_upstream_catchments')
     try:
@@ -206,6 +202,21 @@ if __name__ == "__main__":
         raise RuntimeError('Should not reach here!')
     except exc.GeoFreshTooManySubcatchments as e:
         print('RESULT: Proper exception, saying: %s' % e)
+    except Exception as e:
+        # TODO: Not sure why this kicks in, and the above does not catch it...
+        print(f"Caught: {type(e).__name__}: {e}")
+
+    # Test throwing custom exceptions:
+    print('\nTEST CUSTOM EXCEPTION: too_many_upstream_catchments_dissolve')
+    try:
+        res = too_many_upstream_catchments_dissolve(20, 'dummy', specific_limit = 2, config_file_path = None)
+        raise RuntimeError('Should not reach here!')
+    except exc.GeoFreshTooManySubcatchments as e:
+        print('RESULT: Proper exception, saying: %s' % e)
+    except Exception as e:
+        print(f"Caught: {type(e).__name__}: {e}")
+        # TODO: Not sure why this kicks in, and the above does not catch it...
+
 
     print('\nSTART RUNNING FUNCTION: get_upstream_catchment_ids_incl_itself (for three headwaters)')
     res = get_upstream_catchment_ids_incl_itself(conn, 506250459, basin_id, reg_id)

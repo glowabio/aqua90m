@@ -111,3 +111,81 @@ def _get_max_upstream_catchments_dissolve(config_file_path=None):
     return MAX_NUM_POLYGONS_DISSOLVE
 
 
+
+if __name__ == "__main__":
+
+    # Logging
+    verbose = True
+    #logging.basicConfig(level=logging.DEBUG, format='%(asctime)s - %(name)s - %(levelname)5s - %(message)s')
+    logging.basicConfig(level=logging.DEBUG, format='%(name)s:%(lineno)s - %(levelname)5s - %(message)s')
+    logging.getLogger("paramiko").setLevel(logging.WARNING)
+
+    from database_connection import connect_to_db
+    from database_connection import get_connection_object
+
+    try:
+        # If the package is properly installed, thus it is findable by python on PATH:
+        import aqua90m.utils.exceptions as exc
+    except ModuleNotFoundError:
+        # If we are calling this script from the aqua90m parent directory via
+        # "python aqua90m/geofresh/basic_queries.py", we have to make it available on PATH:
+        import sys, os
+        sys.path.append(os.getcwd())
+        import aqua90m.utils.exceptions as exc
+
+    # Get config
+    config_file_path = "./config.json"
+    with open(config_file_path, 'r') as config_file:
+        config = json.load(config_file)
+        geofresh_server = config['geofresh_server']
+        geofresh_port = config['geofresh_port']
+        database_name = config['database_name']
+        database_username = config['database_username']
+        database_password = config['database_password']
+        use_tunnel = config.get('use_tunnel')
+        ssh_username = config.get('ssh_username')
+        ssh_password = config.get('ssh_password')
+        worker_name = config.get('worker_name')
+        #localhost = config.get('localhost')
+
+    # Connect to db:
+    LOGGER.debug('Connecting to database...')
+    conn = get_connection_object(
+        geofresh_server, geofresh_port,
+        database_name, database_username, database_password, worker_name,
+        verbose=verbose, use_tunnel=use_tunnel,
+        ssh_username=ssh_username, ssh_password=ssh_password)
+    #conn = connect_to_db(geofresh_server, geofresh_port, database_name,
+    #database_username, database_password)
+    LOGGER.debug('Connecting to database... DONE.')
+
+    ####################
+    ### Run function ###
+    ####################
+
+    # For how many upstream catchments are we allowed to compute?
+    print('\nSTART RUNNING FUNCTION: get_max_upstream_catchments')
+    res = _get_max_upstream_catchments(config_file_path = config_file_path)
+    print('RESULT:\n%s' % res)
+
+    # For how many upstream catchments are we allowed to compute?
+    print('\nSTART RUNNING FUNCTION: get_max_upstream_catchments')
+    res = _get_max_upstream_catchments_dissolve(config_file_path = config_file_path)
+    print('RESULT:\n%s' % res)
+
+    # Test throwing custom exceptions:
+    print('\nTEST CUSTOM EXCEPTION: too_many_upstream_catchments')
+    try:
+        res = too_many_upstream_catchments(20, 'dummy', specific_limit = 2, config_file_path = None)
+        raise RuntimeError('Should not reach here!')
+    except exc.GeoFreshTooManySubcatchments as e:
+        print('RESULT: Proper exception, saying: %s' % e)
+
+    # Test throwing custom exceptions:
+    print('\nTEST CUSTOM EXCEPTION: too_many_upstream_catchments_dissolve')
+    try:
+        res = too_many_upstream_catchments_dissolve(20, 'dummy', specific_limit = 2, config_file_path = None)
+        raise RuntimeError('Should not reach here!')
+    except exc.GeoFreshTooManySubcatchments as e:
+        print('RESULT: Proper exception, saying: %s' % e)
+
