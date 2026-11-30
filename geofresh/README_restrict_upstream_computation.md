@@ -19,13 +19,11 @@ The current mechanism does not prevent computing the upstream catchment in the f
 
 ## Where does this happen (in the code)
 
-The upstream catchment (the list of upstream subc_ids) is computed in the module `geofresh/upstream_subcids.py`, in the function `get_upstream_catchment_ids_incl_itself()`.
+The the list of upstream subc_ids is computed using the function `get_upstream_catchment_ids_incl_itself()` (in module `geofresh/upstream_subcids.py`).
 
-The same module also defines the function `too_many_upstream_catchments()`, which will raise an error if the number of subc_ids exceeds the limit. The limit is 1000 by default and can be set in the config file (`config.json`, see details below).
+When a module calls that function, it should call next the function `too_many_upstream_catchments()` (module `geofresh/restrict_num_subcids.py`), which will raise an error if the number of subc_ids exceeds the limit. The limit is 1000 by default and can be set in the config file (`config.json`, see details below).
 
-Functions/modules where upstream subc_ids are used can (and should!) call this function.
-
-Examples:
+Modules that use both of these functions (for example):
 
 * `geofresh/dissolved.py`
 * `geofresh/get_polygons.py`

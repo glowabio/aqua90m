@@ -10,11 +10,13 @@ try:
     # If the package is installed in local python PATH:
     import aqua90m.utils.exceptions as exc
     import aqua90m.geofresh.basic_queries as basic_queries
+    import aqua90m.geofresh.restrict_num_subcids as restrict_num_subcids
 except ModuleNotFoundError as e1:
     try:
         # If we are using this from pygeoapi:
         import pygeoapi.process.aqua90m.utils.exceptions as exc
         import pygeoapi.process.aqua90m.geofresh.basic_queries as basic_queries
+        import pygeoapi.process.aqua90m.geofresh.restrict_num_subcids as restrict_num_subcids
     except ModuleNotFoundError as e2:
         msg = 'Module not found: '+e1.name+' (imported in '+__name__+').' + \
               ' If this is being run from' + \
@@ -23,51 +25,9 @@ except ModuleNotFoundError as e1:
         print(msg)
         LOGGER.debug(msg)
 
-# global variable:
-MAX_NUM_UPSTREAM_CATCHMENTS = None
-
-
-def get_max_upstream_catchments(config_file_path = None):
-    # Function only used in here, from too_many_upstream_catchments(...)
-
-    global MAX_NUM_UPSTREAM_CATCHMENTS
-    if MAX_NUM_UPSTREAM_CATCHMENTS is not None:
-        LOGGER.log(logging.TRACE, "MAX_NUM_UPSTREAM_CATCHMENTS set already, returning it!")
-        return MAX_NUM_UPSTREAM_CATCHMENTS
-
-    # If it was not set yet, set it and return it:
-
-    # Define default:
-    MAX_NUM_UPSTREAM_CATCHMENTS = 1000
-
-    # Read value from config file, if available:
-    if config_file_path is None:
-        config_file_path = os.environ.get('AQUA90M_CONFIG_FILE', "./config.json")
-    try:
-        with open(config_file_path, 'r') as config_file:
-            config = json.load(config_file)
-            max_num = config["max_num_upstream_catchments"]
-            MAX_NUM_UPSTREAM_CATCHMENTS = max_num
-    except FileNotFoundError as e:
-        LOGGER.info("Maximum upstream catchments not configured (config file not found), using default (%s)." % MAX_NUM_UPSTREAM_CATCHMENTS)
-    except KeyError as e:
-        LOGGER.info("Maximum upstream catchments not configured (config file does not contain item), using default (%s)." % MAX_NUM_UPSTREAM_CATCHMENTS)
-
-    return MAX_NUM_UPSTREAM_CATCHMENTS
-
 
 def too_many_upstream_catchments(num_subc_ids, requested_property, specific_limit=None, config_file_path=None):
-    # To be called by every module handling large upstream catchments, after computing the
-    # upstream catchment subc_id, and before computing any property for them.
-    max_num = get_max_upstream_catchments(config_file_path)
-    if specific_limit is not None:
-        if specific_limit < max_num:
-            LOGGER.debug(f"Specific limit: {specific_limit} (lower than overall limit {max_num}")
-        max_num = min(specific_limit, max_num)
-    if num_subc_ids > max_num:
-        err_msg = f"Exceeded limit of catchments ({num_subc_ids}, limit = {max_num}) for which we are allowed to request {requested_property}"
-        LOGGER.error(err_msg)
-        raise exc.GeoFreshTooManySubcatchments(err_msg)
+    return restrict_num_subcids.too_many_upstream_catchments(num_subc_ids, requested_property, specific_limit, config_file_path)
 
 
 def get_upstream_catchment_ids_incl_itself(conn, subc_id, basin_id, reg_id, min_strahler = None):
