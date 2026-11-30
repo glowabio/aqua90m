@@ -30,6 +30,10 @@ def too_many_upstream_catchments(num_subc_ids, requested_property, specific_limi
     return restrict_num_subcids.too_many_upstream_catchments(num_subc_ids, requested_property, specific_limit, config_file_path)
 
 
+def too_many_upstream_catchments_dissolve(num_subc_ids, requested_property, specific_limit=None, config_file_path=None):
+    return restrict_num_subcids.too_many_upstream_catchments_dissolve(num_subc_ids, requested_property, specific_limit, config_file_path)
+
+
 def get_upstream_catchment_ids_incl_itself(conn, subc_id, basin_id, reg_id, min_strahler = None):
 
     ### Define query:

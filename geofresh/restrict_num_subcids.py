@@ -23,6 +23,7 @@ except ModuleNotFoundError as e1:
 
 # global variable:
 MAX_NUM_UPSTREAM_CATCHMENTS = None
+MAX_NUM_POLYGONS_DISSOLVE   = None
 
 
 def too_many_upstream_catchments(num_subc_ids, requested_property, specific_limit=None, config_file_path=None):
@@ -40,6 +41,20 @@ def too_many_upstream_catchments(num_subc_ids, requested_property, specific_limi
         LOGGER.error(err_msg)
         raise exc.GeoFreshTooManySubcatchments(err_msg)
 
+
+def too_many_upstream_catchments_dissolve(num_subc_ids, requested_property, specific_limit=None, config_file_path=None):
+    # To be called by every module handling large upstream catchments, after computing the
+    # upstream catchment subc_id, and before computing any property for them.
+    max_num = _get_max_upstream_catchments_dissolve(config_file_path)
+    if specific_limit is not None:
+        if specific_limit < max_num:
+            LOGGER.debug(f"Specific limit: {specific_limit} (lower than overall limit {max_num}")
+        max_num = min(specific_limit, max_num)
+    # This is where we actually check if we exceed the limit:
+    if num_subc_ids > max_num:
+        err_msg = f"Exceeded limit of catchments ({num_subc_ids}, limit = {max_num}) for which we are allowed to request {requested_property}"
+        LOGGER.error(err_msg)
+        raise exc.GeoFreshTooManySubcatchments(err_msg)
 
 
 #####################
@@ -77,4 +92,22 @@ def _get_max_upstream_catchments(config_file_path=None):
         MAX_NUM_UPSTREAM_CATCHMENTS = 5000
         LOGGER.debug(f"Max number of upstream subc_ids read from hard-coded: {MAX_NUM_UPSTREAM_CATCHMENTS}")
     return MAX_NUM_UPSTREAM_CATCHMENTS
+
+
+def _get_max_upstream_catchments_dissolve(config_file_path=None):
+    # If it was defined already, just return it:
+    global MAX_NUM_POLYGONS_DISSOLVE
+    if MAX_NUM_POLYGONS_DISSOLVE is not None:
+        return MAX_NUM_POLYGONS_DISSOLVE
+    # Read value from config file, if available:
+    max_num = _get_from_config_file("max_num_polygons_dissolve", config_file_path=config_file_path)
+    if max_num is not None:
+        MAX_NUM_POLYGONS_DISSOLVE = max_num
+        LOGGER.debug(f"Max number of polygons for dissolve read from config: {MAX_NUM_POLYGONS_DISSOLVE}")
+    else:
+        # Or define hard-coded default as last resort:
+        MAX_NUM_POLYGONS_DISSOLVE = 1000
+        LOGGER.debug(f"Max number of polygons for dissolve read from hard-coded: {MAX_NUM_POLYGONS_DISSOLVE}")
+    return MAX_NUM_POLYGONS_DISSOLVE
+
 

@@ -21,7 +21,7 @@ The current mechanism does not prevent computing the upstream catchment in the f
 
 The the list of upstream subc_ids is computed using the function `get_upstream_catchment_ids_incl_itself()` (in module `geofresh/upstream_subcids.py`).
 
-When a module calls that function, it should call next the function `too_many_upstream_catchments()` (module `geofresh/restrict_num_subcids.py`), which will raise an error if the number of subc_ids exceeds the limit. The limit is 1000 by default and can be set in the config file (`config.json`, see details below).
+When a module calls that function, it should call next the function `too_many_upstream_catchments()` - or `too_many_upstream_catchments_dissolve()` for the special case of dissolving polygons (module `geofresh/restrict_num_subcids.py`), which will raise an error if the number of subc_ids exceeds the limit. The limit is 1000 by default and can be set in the config file (`config.json`, see details below).
 
 Modules that use both of these functions (for example):
 
@@ -77,10 +77,9 @@ So in another module that computes the upstream subc_ids and then computes some 
 
 * Maybe enforce the interruption of computations as soon as too large upstream catchments were computed. However, this would currently also prevents returning the - already computed - upstream catchment ids, so we would throw valuable results to the trash.
 * So instead, we could always return the list of upstream subc_ids all the time along with the error message (but this may be too long...).
-* At the moment, we hard-code a specific limit for dissolved polygons - that should also be in the config.json maybe...
 * Also, we could add a second restriction, by refusing to compute the entire upstream catchment for subc_ids with strahler order xyz or higher.
-* Maybe move these functions into their own module, to make it easier to find any modify them.
 * Possibly: Add a similar restriction for downstream computations - but those are much less critical, as they only follow one path, so the number of subc_ids is much smaller
+* The module `restrict_num_subcids.py` contains redundant code, that can be done smarter...
 
 
 ## How to set the limit (by configuration)
